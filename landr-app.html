@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scraper Terrenos | Sinergia Real Estate</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Leaflet for Maps -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap');
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(8px);
+        }
+    </style>
+</head>
+
+<body class="bg-slate-100 h-screen flex flex-col overflow-hidden">
+
+    <!-- Top Navigation -->
+    <nav class="bg-white border-b border-slate-200 h-16 flex items-center justify-between px-6 shrink-0 z-20">
+        <div class="flex items-center space-x-3">
+            <a href="index.html" class="p-2 hover:bg-slate-100 rounded-lg transition-colors">
+                <i data-lucide="arrow-left" class="h-5 w-5 text-slate-500"></i>
+            </a>
+            <div class="flex items-center space-x-2">
+                <div class="bg-indigo-600 p-1.5 rounded-md">
+                    <i data-lucide="scan-search" class="h-5 w-5 text-white"></i>
+                </div>
+                <span class="font-bold text-slate-900 tracking-tight">LAND <span class="text-indigo-600">SCANNER</span>
+                    AI</span>
+            </div>
+        </div>
+        <div class="flex items-center space-x-3">
+            <div
+                class="hidden md:flex items-center space-x-2 bg-slate-100 px-3 py-1.5 rounded-full text-xs font-medium text-slate-600">
+                <span class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
+                <span>Live Data: MercadoLibre / Properati</span>
+            </div>
+            <button
+                class="bg-slate-900 text-white px-4 py-2 rounded-lg text-sm font-bold hover:bg-slate-800 transition shadow-lg">
+                Generar Informe PDF
+            </button>
+        </div>
+    </nav>
+
+    <div class="flex flex-1 relative">
+
+        <!-- Sidebar -->
+        <aside class="w-96 bg-white border-r border-slate-200 z-10 flex flex-col shadow-xl">
+            <!-- Filters -->
+            <div class="p-6 border-b border-slate-100 space-y-4">
+                <h2 class="text-sm font-bold text-slate-500 uppercase tracking-wider">Filtros de Búsqueda</h2>
+
+                <div class="space-y-3">
+                    <div>
+                        <label class="text-xs text-slate-400 mb-1 block">Zona / Barrio</label>
+                        <select
+                            class="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-indigo-500">
+                            <option>Palermo Hollywood</option>
+                            <option>Villa Crespo</option>
+                            <option>Colegiales</option>
+                            <option>Chacarita</option>
+                        </select>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="text-xs text-slate-400 mb-1 block">Presupuesto (USD)</label>
+                            <input type="number" value="250000"
+                                class="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-sm">
+                        </div>
+                        <div>
+                            <label class="text-xs text-slate-400 mb-1 block">Frente Mínimo</label>
+                            <input type="number" value="8.66"
+                                class="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-sm">
+                        </div>
+                    </div>
+                </div>
+
+                <button onclick="search()"
+                    class="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-2.5 rounded-lg text-sm font-bold shadow-md transition-all flex justify-center items-center">
+                    <i data-lucide="search" class="h-4 w-4 mr-2"></i> Escanear Oportunidades
+                </button>
+            </div>
+
+            <!-- Results List -->
+            <div class="flex-1 overflow-y-auto p-4 space-y-3 bg-slate-50" id="results-list">
+                <!-- Items injected via JS -->
+                <div class="text-center py-10 text-slate-400 text-sm">
+                    <i data-lucide="map-pin" class="h-8 w-8 mx-auto mb-2 opacity-50"></i>
+                    Define zona para buscar
+                </div>
+            </div>
+        </aside>
+
+        <!-- Map Container -->
+        <main class="flex-1 relative bg-slate-200" id="map">
+            <!-- Leaflet Map renders here -->
+        </main>
+
+        <!-- Floating Analytics Panel -->
+        <div class="absolute bottom-6 right-6 z-[1000] w-80 bg-white rounded-xl shadow-2xl border border-slate-200 p-5 hidden"
+            id="analytics-panel">
+            <div class="flex justify-between items-start mb-4">
+                <div>
+                    <h3 class="font-bold text-slate-900" id="panel-title">Lote: Gorriti 5500</h3>
+                    <p class="text-xs text-green-600 font-bold">Incidencia: USD 450/m²</p>
+                </div>
+                <button onclick="closePanel()" class="text-slate-400 hover:text-slate-600"><i data-lucide="x"
+                        class="h-4 w-4"></i></button>
+            </div>
+
+            <div class="space-y-3 mb-4">
+                <div class="flex justify-between text-sm border-b border-slate-100 pb-2">
+                    <span class="text-slate-500">Capacidad Const.</span>
+                    <span class="font-bold text-slate-800">1.250 m²</span>
+                </div>
+                <div class="flex justify-between text-sm border-b border-slate-100 pb-2">
+                    <span class="text-slate-500">Altura Máxima</span>
+                    <span class="font-bold text-slate-800">22.8 m (7 Pisos)</span>
+                </div>
+                <div class="flex justify-between text-sm pb-2">
+                    <span class="text-slate-500">Rentabilidad Est.</span>
+                    <span class="font-bold text-green-600">+32%</span>
+                </div>
+            </div>
+
+            <div class="bg-indigo-50 p-3 rounded-lg flex items-start space-x-3">
+                <i data-lucide="bot" class="text-indigo-600 h-5 w-5 shrink-0 mt-0.5"></i>
+                <p class="text-xs text-indigo-800 leading-snug">
+                    <strong>Análisis IA:</strong> Zona en revalorización (+15% YoY). Ideal para tipologías de 1 y 2
+                    ambientes para renta temporaria.
+                </p>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        lucide.createIcons();
+
+        // 1. Initialize Map (Buenos Aires Center)
+        const map = L.map('map').setView([-34.583, -58.435], 14); // Palermo
+
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
+            subdomains: 'abcd',
+            maxZoom: 20
+        }).addTo(map);
+
+        // Mock Data Database
+        const properties = [
+            { id: 1, address: "Gorriti 5542", price: 320000, m2: 245, buildable: 1100, type: "USAB2", lat: -34.5845, lng: -58.436 },
+            { id: 2, address: "Humboldt 1920", price: 450000, m2: 300, buildable: 1800, type: "CM", lat: -34.582, lng: -58.439 },
+            { id: 3, address: "Ravignani 1400", price: 190000, m2: 180, buildable: 700, type: "USAB1", lat: -34.586, lng: -58.434 },
+        ];
+
+        let markers = [];
+
+        function search() {
+            // Simulate API Loading
+            const list = document.getElementById('results-list');
+            list.innerHTML = '<div class="flex justify-center py-10"><div class="animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-600"></div></div>';
+
+            setTimeout(() => {
+                renderResults(properties);
+                addMapMarkers(properties);
+            }, 800);
+        }
+
+        function renderResults(data) {
+            const list = document.getElementById('results-list');
+            list.innerHTML = '';
+
+            data.forEach(prop => {
+                const incidencia = Math.round(prop.price / prop.buildable);
+                const roiColor = incidencia < 500 ? 'text-green-500' : 'text-orange-500';
+
+                const card = `
+                <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm hover:shadow-md cursor-pointer transition-all hover:border-indigo-300 group" onclick="focusProperty(${prop.id})">
+                    <div class="flex justify-between items-start mb-2">
+                        <h3 class="font-bold text-slate-800 text-sm group-hover:text-indigo-600 transition-colors">${prop.address}</h3>
+                        <span class="bg-indigo-50 text-indigo-700 text-xs font-bold px-2 py-0.5 rounded">${prop.type}</span>
+                    </div>
+                    <div class="flex justify-between items-end">
+                        <div>
+                            <p class="text-xs text-slate-500">Terreno: ${prop.m2} m²</p>
+                            <p class="text-xs text-slate-500">Vendible: <span class="font-bold text-slate-700">${prop.buildable} m²</span></p>
+                        </div>
+                        <div class="text-right">
+                             <p class="text-lg font-bold text-slate-900">$${(prop.price / 1000).toFixed(0)}k</p>
+                             <p class="text-[10px] ${roiColor} font-bold">INC: USD ${incidencia}/m²</p>
+                        </div>
+                    </div>
+                </div>
+                `;
+                list.innerHTML += card;
+            });
+        }
+
+        function addMapMarkers(data) {
+            // Clear existing
+            markers.forEach(m => map.removeLayer(m));
+            markers = [];
+
+            data.forEach(prop => {
+                const marker = L.circleMarker([prop.lat, prop.lng], {
+                    radius: 8,
+                    fillColor: "#4f46e5",
+                    color: "#fff",
+                    weight: 2,
+                    opacity: 1,
+                    fillOpacity: 0.8
+                }).addTo(map);
+
+                marker.bindPopup(`<b>${prop.address}</b><br>USD ${prop.price.toLocaleString()}`);
+                marker.on('click', () => showAnalytics(prop));
+
+                markers.push(marker);
+            });
+
+            // Fit bounds
+            const group = new L.featureGroup(markers);
+            map.fitBounds(group.getBounds().pad(0.2));
+        }
+
+        function focusProperty(id) {
+            const prop = properties.find(p => p.id === id);
+            if (prop) {
+                map.flyTo([prop.lat, prop.lng], 17);
+                showAnalytics(prop);
+            }
+        }
+
+        function showAnalytics(prop) {
+            const panel = document.getElementById('analytics-panel');
+            panel.classList.remove('hidden', 'animate-out');
+            panel.classList.add('animate-in', 'slide-in-from-bottom-5', 'fade-in'); // Tailwind anims if configured, else standard
+            panel.style.display = 'block';
+
+            document.getElementById('panel-title').innerText = `Lote: ${prop.address}`;
+        }
+
+        function closePanel() {
+            document.getElementById('analytics-panel').style.display = 'none';
+        }
+
+        // Auto run search for demo
+        setTimeout(search, 500);
+
+    </script>
+</body>
+
+</html>

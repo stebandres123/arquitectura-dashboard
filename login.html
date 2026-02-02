@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | Sinergia AEC-Tech</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['"Plus Jakarta Sans"', 'sans-serif'] },
+                }
+            }
+        }
+    </script>
+    <style>
+        .mesh-bg {
+            background-color: #0f172a;
+            background-image:
+                radial-gradient(at 0% 0%, hsla(253, 16%, 7%, 1) 0, transparent 50%),
+                radial-gradient(at 50% 0%, hsla(225, 39%, 30%, 1) 0, transparent 50%),
+                radial-gradient(at 100% 0%, hsla(339, 49%, 30%, 1) 0, transparent 50%);
+        }
+
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+    </style>
+</head>
+
+<body class="mesh-bg h-screen flex items-center justify-center text-white relative overflow-hidden">
+
+    <!-- Decorative Elements -->
+    <div class="absolute top-0 left-0 w-full h-full overflow-hidden z-0 pointer-events-none">
+        <div class="absolute top-1/4 left-1/4 w-96 h-96 bg-blue-600/20 rounded-full blur-[100px] animate-pulse"></div>
+        <div class="absolute bottom-1/4 right-1/4 w-64 h-64 bg-purple-600/20 rounded-full blur-[80px]"></div>
+    </div>
+
+    <div class="w-full max-w-md p-8 relative z-10 animate-fade-in-up">
+
+        <div class="text-center mb-10">
+            <div
+                class="inline-flex items-center justify-center p-3 bg-white/10 rounded-2xl mb-4 shadow-lg shadow-blue-900/20 border border-white/10 backdrop-blur-md">
+                <i data-lucide="layout-grid" class="h-8 w-8 text-blue-400"></i>
+            </div>
+            <h1 class="text-3xl font-bold mb-2 tracking-tight">Sinergia <span class="text-blue-400">AEC-Tech</span></h1>
+            <p class="text-slate-400 text-sm">Plataforma de Inteligencia Arquitectónica</p>
+        </div>
+
+        <div class="glass-panel p-8 rounded-3xl shadow-2xl">
+            <form onsubmit="handleLogin(event)" class="space-y-6">
+                <div>
+                    <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Email
+                        Profesional</label>
+                    <div class="relative">
+                        <input type="email" value="mariel@barrera-santarelli.com"
+                            class="w-full bg-slate-900/50 border border-slate-700 rounded-xl px-4 py-3 pl-11 text-sm focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all text-white placeholder-slate-600">
+                        <i data-lucide="mail" class="absolute left-3.5 top-3.5 text-slate-500 h-5 w-5"></i>
+                    </div>
+                </div>
+
+                <div>
+                    <label
+                        class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Contraseña</label>
+                    <div class="relative">
+                        <input type="password" value="password123"
+                            class="w-full bg-slate-900/50 border border-slate-700 rounded-xl px-4 py-3 pl-11 text-sm focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all text-white placeholder-slate-600">
+                        <i data-lucide="lock" class="absolute left-3.5 top-3.5 text-slate-500 h-5 w-5"></i>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between text-xs text-slate-400">
+                    <label class="flex items-center cursor-pointer hover:text-white transition">
+                        <input type="checkbox"
+                            class="mr-2 rounded border-slate-700 bg-slate-800 text-blue-500 focus:ring-0">
+                        Recordarme
+                    </label>
+                    <a href="#" class="hover:text-blue-400 transition">¿Olvidaste tu clave?</a>
+                </div>
+
+                <button type="submit"
+                    class="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-3.5 rounded-xl shadow-lg shadow-blue-900/30 transition-all transform hover:-translate-y-0.5 flex justify-center items-center">
+                    Ingresar al Sistema
+                    <i data-lucide="arrow-right" class="ml-2 h-4 w-4"></i>
+                </button>
+            </form>
+        </div>
+
+        <p class="text-center text-xs text-slate-600 mt-8">
+            &copy; 2026 Barrera + Santarelli. Acceso Restringido.
+        </p>
+    </div>
+
+    <script>
+        lucide.createIcons();
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const btn = e.target.querySelector('button');
+            const originalContent = btn.innerHTML;
+
+            // Loading State
+            btn.innerHTML = '<svg class="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>';
+            btn.classList.add('opacity-80', 'cursor-not-allowed');
+
+            setTimeout(() => {
+                window.location.href = 'index.html';
+            }, 1500);
+        }
+    </script>
+</body>
+
+</html>

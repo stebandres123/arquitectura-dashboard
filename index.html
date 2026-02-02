@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sinergia AEC-Tech | Hub Principal</title>
+    <meta name="description" content="Plataforma Integrada de Arquitectura y Datos.">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['"Plus Jakarta Sans"', 'sans-serif'] },
+                    colors: {
+                        brand: { 50: '#eff6ff', 100: '#dbeafe', 500: '#3b82f6', 600: '#2563eb', 900: '#1e3a8a' }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .glass-card {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+
+        .mesh-gradient {
+            background-color: #f0f9ff;
+            background-image:
+                radial-gradient(at 40% 20%, hsla(228, 100%, 74%, 1) 0px, transparent 50%),
+                radial-gradient(at 80% 0%, hsla(189, 100%, 56%, 1) 0px, transparent 50%),
+                radial-gradient(at 0% 50%, hsla(340, 100%, 76%, 1) 0px, transparent 50%);
+        }
+    </style>
+</head>
+
+<body class="bg-slate-50 text-slate-800 antialiased mesh-gradient min-h-screen">
+
+    <nav class="fixed w-full z-50 glass-card border-b border-slate-200/50">
+        <div class="max-w-7xl mx-auto px-6 h-20 flex justify-between items-center">
+            <div class="flex items-center space-x-3">
+                <div class="bg-blue-600 p-2 rounded-lg text-white">
+                    <i data-lucide="layout-grid" class="h-6 w-6"></i>
+                </div>
+                <span class="font-bold text-xl tracking-tight">SINERGIA <span class="text-blue-600">HUB</span></span>
+            </div>
+            <div class="hidden md:flex space-x-8 items-center text-sm font-medium">
+                <span class="text-slate-500">Estado del Sistema: <span class="text-green-600">● Operativo</span></span>
+                <div class="h-8 w-8 rounded-full bg-slate-200 overflow-hidden border-2 border-white shadow-sm">
+                    <img src="https://ui-avatars.com/api/?name=Admin+User&background=0D8ABC&color=fff" alt="User">
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="pt-32 pb-20 px-6 max-w-7xl mx-auto">
+        <div class="mb-12 text-center md:text-left">
+            <h1 class="text-4xl font-extrabold text-slate-900 mb-2">Panel de Control</h1>
+            <p class="text-slate-600 max-w-2xl text-lg">Seleccione una herramienta para comenzar a trabajar. Acceso
+                directo a módulos de RegTech, Finanzas y Diseño Paramétrico.</p>
+        </div>
+
+        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+
+            <!-- Tool 1: Plano Express -->
+            <a href="plano-express.html"
+                class="group relative bg-white rounded-3xl p-8 shadow-xl hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-2 border border-slate-100 overflow-hidden">
+                <div
+                    class="absolute top-0 right-0 p-32 bg-purple-500/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2">
+                </div>
+                <div class="relative z-10">
+                    <div
+                        class="bg-purple-50 w-16 h-16 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+                        <i data-lucide="file-check" class="text-purple-600 h-8 w-8"></i>
+                    </div>
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <h3 class="text-2xl font-bold text-slate-900 mb-2">Plano Express</h3>
+                            <p class="text-slate-500 text-sm leading-relaxed mb-6">Generador automático de planos
+                                municipales y verificación normativa (CABA/Chile).</p>
+                        </div>
+                    </div>
+                    <div
+                        class="flex items-center text-purple-600 font-bold group-hover:translate-x-2 transition-transform">
+                        Iniciar Módulo <i data-lucide="arrow-right" class="ml-2 h-5 w-5"></i>
+                    </div>
+                </div>
+            </a>
+
+            <!-- Tool 2: Cost Dashboard -->
+            <a href="cost-dashboard.html"
+                class="group relative bg-white rounded-3xl p-8 shadow-xl hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-2 border border-slate-100 overflow-hidden">
+                <div
+                    class="absolute top-0 right-0 p-32 bg-green-500/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2">
+                </div>
+                <div class="relative z-10">
+                    <div
+                        class="bg-green-50 w-16 h-16 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+                        <i data-lucide="trending-up" class="text-green-600 h-8 w-8"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold text-slate-900 mb-2">Costos & Inflación</h3>
+                    <p class="text-slate-500 text-sm leading-relaxed mb-6">Dashboard financiero con tracking del índice
+                        CAC, Dólar y proyecciones de materiales.</p>
+                    <div
+                        class="flex items-center text-green-600 font-bold group-hover:translate-x-2 transition-transform">
+                        Ver Dashboard <i data-lucide="arrow-right" class="ml-2 h-5 w-5"></i>
+                    </div>
+                </div>
+            </a>
+
+            <!-- Tool 3: K-Calculator -->
+            <a href="k-calculator.html"
+                class="group relative bg-white rounded-3xl p-8 shadow-xl hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-2 border border-slate-100 overflow-hidden">
+                <div
+                    class="absolute top-0 right-0 p-32 bg-orange-500/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2">
+                </div>
+                <div class="relative z-10">
+                    <div
+                        class="bg-orange-50 w-16 h-16 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+                        <i data-lucide="sun" class="text-orange-600 h-8 w-8"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold text-slate-900 mb-2">Calculadora K</h3>
+                    <p class="text-slate-500 text-sm leading-relaxed mb-6">Simulación térmica y eficiencia energética.
+                        Cálculo de ROI por aislación.</p>
+                    <div
+                        class="flex items-center text-orange-600 font-bold group-hover:translate-x-2 transition-transform">
+                        Calcular <i data-lucide="arrow-right" class="ml-2 h-5 w-5"></i>
+                    </div>
+                </div>
+            </a>
+
+            <!-- Tool 4: Land Analyzer -->
+            <a href="landr-app.html"
+                class="group relative bg-white rounded-3xl p-8 shadow-xl hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-2 border border-slate-100 overflow-hidden">
+                <div
+                    class="absolute top-0 right-0 p-32 bg-indigo-500/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2">
+                </div>
+                <div class="relative z-10">
+                    <div
+                        class="bg-indigo-50 w-16 h-16 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+                        <i data-lucide="map" class="text-indigo-600 h-8 w-8"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold text-slate-900 mb-2">Scraper Terrenos</h3>
+                    <p class="text-slate-500 text-sm leading-relaxed mb-6">Buscador algorítmico de oportunidades y
+                        análisis de plusvalía (CABA/Zona Norte).</p>
+                    <div
+                        class="flex items-center text-indigo-600 font-bold group-hover:translate-x-2 transition-transform">
+                        Abrir Mapa <i data-lucide="arrow-right" class="ml-2 h-5 w-5"></i>
+                    </div>
+                </div>
+            </a>
+
+        </div>
+    </main>
+
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+
+</html>

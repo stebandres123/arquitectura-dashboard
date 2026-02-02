@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plano Express | Sinergia AEC-Tech</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Chart.js for data viz if needed -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- jsPDF for PDF generation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap');
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+
+
+        .canvas-grid {
+            background-image: linear-gradient(#e5e7eb 1px, transparent 1px), linear-gradient(90deg, #e5e7eb 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+    </style>
+</head>
+
+<body class="bg-slate-50 h-screen flex flex-col">
+
+    <!-- Top Bar -->
+    <header
+        class="bg-white border-b border-slate-200 h-16 flex items-center justify-between px-6 shrink-0 relative z-20">
+        <div class="flex items-center space-x-4">
+            <a href="index.html" class="p-2 hover:bg-slate-100 rounded-lg transition-colors">
+                <i data-lucide="arrow-left" class="h-5 w-5 text-slate-500"></i>
+            </a>
+            <div class="flex items-center space-x-2">
+                <div class="bg-purple-600 p-1.5 rounded-md">
+                    <i data-lucide="file-check" class="h-5 w-5 text-white"></i>
+                </div>
+                <span class="font-bold text-slate-900 tracking-tight">PLANO EXPRESS <span
+                        class="text-xs bg-purple-100 text-purple-700 px-2 py-0.5 rounded-full ml-2">BETA</span></span>
+            </div>
+        </div>
+        <div class="flex items-center space-x-4">
+            <button class="text-sm text-slate-500 hover:text-purple-600 font-medium">Normativa: CABA 2025</button>
+            <div class="h-6 w-px bg-slate-200"></div>
+            <button onclick="exportPlan()"
+                class="bg-slate-900 hover:bg-slate-800 text-white px-4 py-2 rounded-lg text-sm font-bold flex items-center transition-colors">
+                <i data-lucide="download" class="h-4 w-4 mr-2"></i> Exportar DXF/PDF
+            </button>
+        </div>
+    </header>
+
+    <div class="flex flex-1 overflow-hidden">
+
+        <!-- Sidebar Controls -->
+        <aside class="w-80 bg-white border-r border-slate-200 overflow-y-auto shrink-0 z-10 shadow-sm flex flex-col">
+            <div class="p-6 space-y-6 flex-1">
+
+                <!-- Wizard Steps -->
+                <div class="flex justify-between mb-8">
+                    <div class="flex flex-col items-center">
+                        <div
+                            class="w-8 h-8 rounded-full bg-purple-600 text-white flex items-center justify-center font-bold text-sm mb-1">
+                            1</div>
+                        <span class="text-xs font-bold text-purple-700">Datos</span>
+                    </div>
+                    <div class="h-px bg-slate-200 flex-1 mt-4 mx-2"></div>
+                    <div class="flex flex-col items-center">
+                        <div
+                            class="w-8 h-8 rounded-full bg-white border-2 border-slate-200 text-slate-400 flex items-center justify-center font-bold text-sm mb-1">
+                            2</div>
+                        <span class="text-xs font-medium text-slate-500">Zonif.</span>
+                    </div>
+                    <div class="h-px bg-slate-200 flex-1 mt-4 mx-2"></div>
+                    <div class="flex flex-col items-center">
+                        <div
+                            class="w-8 h-8 rounded-full bg-white border-2 border-slate-200 text-slate-400 flex items-center justify-center font-bold text-sm mb-1">
+                            3</div>
+                        <span class="text-xs font-medium text-slate-500">Gen.</span>
+                    </div>
+                </div>
+
+                <!-- Form -->
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Terreno
+                            (Metros)</label>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="text-xs text-slate-400">Frente</label>
+                                <input type="number" id="frente" value="8.66"
+                                    class="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-purple-500 font-mono transition-all">
+                            </div>
+                            <div>
+                                <label class="text-xs text-slate-400">Fondo</label>
+                                <input type="number" id="fondo" value="25.00"
+                                    class="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-purple-500 font-mono transition-all">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Código
+                            Urbanístico</label>
+                        <select id="zonificacion"
+                            class="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-purple-500 transition-all">
+                            <option value="USAB1">USAB 1 (Baja Mixta)</option>
+                            <option value="USAB2">USAB 2 (Media Mixta)</option>
+                            <option value="CM">Corredor Medio</option>
+                            <option value="CA">Corredor Alto</option>
+                        </select>
+                        <p class="text-[10px] text-slate-400 mt-1 flex items-center">
+                            <i data-lucide="info" class="h-3 w-3 mr-1"></i>
+                            Altura máx: <span id="altura-info" class="font-bold ml-1">9.00m</span>
+                        </p>
+                    </div>
+
+                    <div class="pt-4 border-t border-slate-100">
+                        <label
+                            class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Programa</label>
+                        <div class="space-y-2">
+                            <div
+                                class="flex items-center justify-between p-2 bg-slate-50 rounded-lg border border-slate-100">
+                                <span class="text-sm text-slate-600">Habitaciones</span>
+                                <div class="flex items-center space-x-2">
+                                    <button onclick="updateCount('hab', -1)"
+                                        class="w-6 h-6 rounded bg-white shadow-sm flex items-center justify-center hover:bg-slate-100">-</button>
+                                    <span id="hab-count" class="text-sm font-bold w-4 text-center">2</span>
+                                    <button onclick="updateCount('hab', 1)"
+                                        class="w-6 h-6 rounded bg-white shadow-sm flex items-center justify-center hover:bg-slate-100">+</button>
+                                </div>
+                            </div>
+                            <div
+                                class="flex items-center justify-between p-2 bg-slate-50 rounded-lg border border-slate-100">
+                                <span class="text-sm text-slate-600">Baños</span>
+                                <div class="flex items-center space-x-2">
+                                    <button onclick="updateCount('ban', -1)"
+                                        class="w-6 h-6 rounded bg-white shadow-sm flex items-center justify-center hover:bg-slate-100">-</button>
+                                    <span id="ban-count" class="text-sm font-bold w-4 text-center">2</span>
+                                    <button onclick="updateCount('ban', 1)"
+                                        class="w-6 h-6 rounded bg-white shadow-sm flex items-center justify-center hover:bg-slate-100">+</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Button -->
+            <div class="p-6 border-t border-slate-200 bg-slate-50">
+                <button onclick="generatePlan()"
+                    class="w-full bg-purple-600 hover:bg-purple-700 text-white py-3 rounded-xl font-bold shadow-lg shadow-purple-200 transition-all transform hover:-translate-y-1 flex justify-center items-center">
+                    <i data-lucide="wand-2" class="h-5 w-5 mr-2"></i> Generar Anteproyecto
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Canvas Area -->
+        <main class="flex-1 bg-slate-100 relative overflow-hidden flex flex-col">
+            <!-- Viewer Controls -->
+            <div class="absolute top-4 left-4 z-10 flex space-x-2">
+                <div class="bg-white p-1 rounded-lg shadow-sm border border-slate-200 flex space-x-1">
+                    <button class="p-2 hover:bg-slate-50 rounded text-slate-600" title="Pan"><i data-lucide="move"
+                            class="h-4 w-4"></i></button>
+                    <button class="p-2 hover:bg-slate-50 rounded text-slate-600" title="Zoom In"><i
+                            data-lucide="zoom-in" class="h-4 w-4"></i></button>
+                    <button class="p-2 hover:bg-slate-50 rounded text-slate-600" title="Zoom Out"><i
+                            data-lucide="zoom-out" class="h-4 w-4"></i></button>
+                </div>
+            </div>
+
+            <!-- The "Canvas" (Simulated Plot View) -->
+            <div id="plan-container" class="flex-1 flex items-center justify-center canvas-grid p-10 overflow-auto">
+                <div id="plot-area"
+                    class="bg-white shadow-2xl relative transition-all duration-700 ease-out border-2 border-slate-800"
+                    style="width: 400px; height: 600px;">
+                    <!-- Content injected by JS -->
+                    <div class="absolute inset-0 flex items-center justify-center text-slate-300">
+                        <div class="text-center">
+                            <i data-lucide="ruler" class="h-12 w-12 mx-auto mb-2 opacity-50"></i>
+                            <p>Esperando datos...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Info Footer -->
+            <div
+                class="bg-white border-t border-slate-200 h-12 flex items-center justify-between px-6 text-xs text-slate-500">
+                <div class="flex space-x-4">
+                    <span>Área Total: <strong id="area-total" class="text-slate-800">-- m²</strong></span>
+                    <span>FOS: <strong id="fos-val" class="text-slate-800">--</strong></span>
+                    <span>FOT: <strong id="fot-val" class="text-slate-800">--</strong></span>
+                </div>
+                <div class="flex items-center text-green-600">
+                    <i data-lucide="check-circle-2" class="h-3 w-3 mr-1"></i>
+                    Verificado Normativa
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        lucide.createIcons();
+
+        // Data Store
+        const state = {
+            hab: 2,
+            ban: 2,
+            frente: 8.66,
+            fondo: 25.00
+        };
+
+        function updateCount(type, delta) {
+            state[type] = Math.max(0, state[type] + delta);
+            document.getElementById(`${type}-count`).innerText = state[type];
+        }
+
+        function generatePlan() {
+            const frente = parseFloat(document.getElementById('frente').value) || 8.66;
+            const fondo = parseFloat(document.getElementById('fondo').value) || 25.00;
+
+            // Visual Scale Factor (pixel per meter approx)
+            const scale = 20;
+            const widthPx = frente * scale;
+            const heightPx = fondo * scale;
+
+            const plot = document.getElementById('plot-area');
+
+            // Animate Resizing
+            plot.style.width = `${widthPx}px`;
+            plot.style.height = `${heightPx}px`;
+
+            // Clear previous
+            plot.innerHTML = '';
+
+            // Add Dimensions visualization
+            const dimStyle = "absolute text-[10px] text-slate-500 font-mono";
+
+            // Top dim
+            plot.innerHTML += `<div class="${dimStyle} -top-5 w-full text-center border-b border-slate-300 pb-1">${frente}m</div>`;
+            // Left dim
+            plot.innerHTML += `<div class="${dimStyle} -left-8 h-full flex items-center border-r border-slate-300 pr-1 writing-vertical text-center" style="writing-mode: vertical-rl;">${fondo}m</div>`;
+
+            // Generate "Rooms" (Conceptual rectangles)
+            // Logic: Simple packing algorithm simulation for prototype
+            let currentY = 0;
+            const wallThick = 2; // px
+
+            // 1. Garage / Entry (Fixed)
+            const entryHeight = 5 * scale;
+            plot.innerHTML += createRoom("Acceso / Cochera", 0, 0, widthPx, entryHeight, "bg-slate-100");
+            currentY += entryHeight;
+
+            // 2. Living / Dining
+            const socialHeight = 6 * scale;
+            plot.innerHTML += createRoom("Estar / Comedor", 0, currentY, widthPx, socialHeight, "bg-white");
+            currentY += socialHeight;
+
+            // 3. Patio / Garden (Official "Pulmón")
+            const remaining = heightPx - currentY - (state.hab * 3.5 * scale);
+            const patioHeight = Math.max(remaining, 4 * scale); // Ensure minimum patio
+            plot.innerHTML += createRoom("Espacio Libre", 0, currentY, widthPx, patioHeight, "bg-green-50 pattern-grid");
+            currentY += patioHeight;
+
+            // 4. Bedrooms
+            const bedHeight = 3.5 * scale;
+            for (let i = 0; i < state.hab; i++) {
+                plot.innerHTML += createRoom(`Dormitorio ${i + 1}`, 0, currentY, widthPx * 0.6, bedHeight, "bg-white border-r border-slate-200");
+                plot.innerHTML += createRoom(`Baño`, widthPx * 0.6, currentY, widthPx * 0.4, bedHeight, "bg-blue-50");
+                currentY += bedHeight;
+            }
+
+            // Update Stats
+            const totalArea = frente * fondo;
+            const buildArea = (frente * fondo) - (frente * (patioHeight / scale));
+
+            document.getElementById('area-total').innerText = totalArea.toFixed(2) + " m²";
+            document.getElementById('fos-val').innerText = (buildArea / totalArea).toFixed(2);
+            document.getElementById('fot-val').innerText = ((buildArea * (state.hab > 1 ? 1.5 : 1)) / totalArea).toFixed(2); // Mock floors logic
+        }
+
+        function createRoom(name, x, y, w, h, classes) {
+            return `
+                <div class="absolute border border-slate-800 ${classes} flex items-center justify-center text-xs font-bold text-slate-600 hover:bg-purple-100 transition-colors cursor-pointer" 
+                     style="left:${x}px; top:${y}px; width:${w}px; height:${h}px;">
+                    ${name}
+                </div>
+            `;
+        }
+
+        // Generate on load
+        setTimeout(generatePlan, 500);
+
+        async function exportPlan() {
+            const btn = document.querySelector('button[onclick="exportPlan()"]');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<i class="animate-spin h-4 w-4 mr-2" data-lucide="loader-2"></i> Generando...';
+            lucide.createIcons();
+
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a3' });
+
+            // 1. Header & Branding
+            doc.setFillColor(30, 41, 59); // Slate 900
+            doc.rect(0, 0, 297, 40, 'F');
+
+            doc.setTextColor(255, 255, 255);
+            doc.setFontSize(22);
+            doc.setFont('helvetica', 'bold');
+            doc.text("SINERGIA AEC-TECH", 15, 20);
+
+            doc.setFontSize(10);
+            doc.setFont('helvetica', 'normal');
+            doc.text("ANTEPROYECTO AUTOMATIZADO | CÓDIGO URBANÍSTICO 2025", 15, 28);
+
+            // 2. Project Info
+            const date = new Date().toLocaleDateString('es-AR');
+            doc.setTextColor(50, 50, 50);
+            doc.setFontSize(12);
+            doc.text(`Fecha: ${date}`, 15, 55);
+            doc.text(`Zona: ${document.getElementById('zonificacion').value}`, 15, 62);
+            doc.text(`Terreno: ${document.getElementById('frente').value}m x ${document.getElementById('fondo').value}m`, 15, 69);
+
+            // 3. Stats Data
+            doc.setFillColor(248, 250, 252); // Slate 50
+            doc.roundedRect(200, 50, 80, 40, 3, 3, 'F');
+            doc.setDrawColor(226, 232, 240);
+            doc.roundedRect(200, 50, 80, 40, 3, 3, 'S');
+
+            doc.setFontSize(14);
+            doc.setFont('helvetica', 'bold');
+            doc.text("INDICADORES", 210, 65);
+
+            doc.setFontSize(10);
+            doc.setFont('helvetica', 'normal');
+            doc.text(`FOS: ${document.getElementById('fos-val').innerText}`, 210, 75);
+            doc.text(`FOT: ${document.getElementById('fot-val').innerText}`, 210, 82);
+            doc.text(`Sup. Total: ${document.getElementById('area-total').innerText}`, 250, 75);
+
+            // 4. Capture the "Canvas" (Simplified for prototype: we redraw the geometry on PDF)
+            // In a full app, we would use html2canvas, but here we'll draw vectors for crispness
+
+            const startY = 110;
+            const scale = 5; // mm per meter
+            const frente = parseFloat(document.getElementById('frente').value);
+            const fondo = parseFloat(document.getElementById('fondo').value);
+
+            const plotW = frente * scale;
+            const plotH = fondo * scale;
+            const plotX = (297 - plotW) / 2; // Center X
+
+            // Draw Plot Boundary
+            doc.setDrawColor(0, 0, 0);
+            doc.setLineWidth(0.5);
+            doc.rect(plotX, startY, plotW, plotH);
+
+            // Draw Rooms (Mock logic matching the HTML gen)
+            let currY = startY;
+
+            // Cochera
+            doc.setFillColor(241, 245, 249); // Slate 100
+            doc.rect(plotX, currY, plotW, 5 * scale, 'FD');
+            doc.setFontSize(8);
+            doc.setTextColor(100);
+            doc.text("ACCESO / COCHERA", plotX + 2, currY + 4);
+            currY += 5 * scale;
+
+            // Estar
+            doc.setFillColor(255, 255, 255);
+            doc.rect(plotX, currY, plotW, 6 * scale, 'FD');
+            doc.text("ESTAR / COMEDOR", plotX + 2, currY + 4);
+            currY += 6 * scale;
+
+            // Patio
+            const habCount = state.hab;
+            const bedSpace = habCount * 3.5 * scale;
+            const patioH = plotH - (currY - startY) - bedSpace;
+
+            doc.setFillColor(240, 253, 244); // Green 50
+            doc.rect(plotX, currY, plotW, patioH, 'FD');
+            doc.setTextColor(22, 101, 52);
+            doc.text("ESPACIO LIBRE (PULMÓN)", plotX + 2, currY + (patioH / 2));
+            currY += patioH;
+
+            // Dormitorios
+            doc.setTextColor(100);
+            for (let i = 0; i < habCount; i++) {
+                // Bed
+                doc.setFillColor(255, 255, 255);
+                doc.rect(plotX, currY, plotW * 0.6, 3.5 * scale, 'FD');
+                doc.text(`DORMITORIO ${i + 1}`, plotX + 2, currY + 4);
+
+                // Bath
+                doc.setFillColor(239, 246, 255); // Blue 50
+                doc.rect(plotX + (plotW * 0.6), currY, plotW * 0.4, 3.5 * scale, 'FD');
+                doc.text("BAÑO", plotX + (plotW * 0.6) + 2, currY + 4);
+
+                currY += 3.5 * scale;
+            }
+
+            // Footer
+            doc.setFontSize(8);
+            doc.setTextColor(150);
+            doc.text("Documento generado automáticamente por Sinergia AEC-Tech. No válido para construcción sin firma profesional.", 15, 400);
+
+            // Save
+            doc.save(`Anteproyecto_${document.getElementById('zonificacion').value}.pdf`);
+
+            // Reset Button
+            btn.innerHTML = originalText;
+            lucide.createIcons();
+        }
+    </script>
+</body>
+
+</html>
